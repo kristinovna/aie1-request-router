@@ -37,3 +37,55 @@ def read_requests(path):
     else:
         raise ValueError("Неподдерживаемый формат файла")
 
+def normalize_text(text):
+    return text.lower().replace("ё", "е")
+
+def get_category(text):
+    text = normalize_text(text)
+
+    categories = {
+        "access": ["войти", "пароль", "нет доступа"],
+        "billing": ["оплата", "счет", "тариф", "спис"],
+        "bug": ["ошибка", "не работает", "падает", "недоступен"]
+    }
+
+    for category, keywords in categories.items():
+        for keyword in keywords:
+            if keyword in text:
+                return category
+
+    return "other"
+
+def get_priority(text, category):
+    text = normalize_text(text)
+
+    high_keywords = ["срочно", "критично", "недоступен всем"]
+
+    for keyword in high_keywords:
+        if keyword in text:
+            return "high"
+
+    if category in ("access", "bug"):
+        return "medium"
+
+    return "low"
+
+def route_request(request):
+    category = get_category(request["text"])
+    priority = get_priority(request["text"], category)
+
+    return {
+        "id": request["id"],
+        "category": category,
+        "priority": priority
+    }
+
+def route_requests(requests):
+    result = []
+
+    for request in requests:
+        result.append(route_request(request))
+
+    return result
+
+
