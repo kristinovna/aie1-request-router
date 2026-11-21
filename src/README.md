@@ -24,3 +24,58 @@ Request Router - программа для автоматической клас
 - priority - приоритет (high, medium, low)
 
 Категория и приоритет определяются по правилам из datasets/reference/routing-rules.md.
+
+## Запуск программы
+
+Программа запускается из корневой папки проекта через терминал.
+
+Для запуска используются два обязательных аргумента:
+
+- '--input' — путь к входному файлу JSON или CSV.
+- '--output' — путь для сохранения результата в формате JSON.
+
+### Справка
+
+python3 src/main.py --help
+
+### Обработка JSON
+
+python3 src/main.py --input datasets/requests.json --output src/result.json
+
+### Обработка CSV
+
+python3 src/main.py --input datasets/requests.csv --output src/result_csv.json
+
+## Обработка ошибок
+
+Программа обрабатывает ошибочные входные данные, выводит понятное сообщение без traceback и завершается с ненулевым кодом.
+
+### Несуществующий файл
+
+python3 src/main.py --input /tmp/router-file-that-does-not-exist.json --output /tmp/router-result.json
+
+Сообщение: `Ошибка: входной файл не найден`
+
+### Поврежденный JSON
+
+python3 src/main.py --input datasets/broken.json --output src/result.json
+
+Сообщение: `Ошибка: некорректный JSON`
+
+### Отсутствие обязательных полей
+
+python3 src/main.py --input datasets/missing-field.json --output src/result.json
+
+Сообщение: `Ошибка: Обращение должно содержать id и text`
+
+## Результат
+
+После успешного выполнения программа создает JSON-файл, содержащий массив обработанных обращений.
+
+Каждый объект содержит три поля:
+
+- 'id' — идентификатор обращения.
+- 'category' — категория обращения.
+- 'priority' — приоритет обращения.
+
+При успешном выполнении программа завершается с кодом 0. При ошибке — с кодом 1.

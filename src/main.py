@@ -1,5 +1,7 @@
 import json
 import csv
+import argparse
+import sys
 
 def read_json(path):
     with open(path, encoding='utf-8') as file:
@@ -88,4 +90,44 @@ def route_requests(requests):
 
     return result
 
+def main():
+    parser = argparse.ArgumentParser(
+        description="Маршрутизация обращений"
+    )
 
+    parser.add_argument(
+        "--input",
+        required=True,
+        help="Путь к входному JSON или CSV файлу"
+    )
+
+    parser.add_argument(
+        "--output",
+        required=True,
+        help="Путь для сохранения результата"
+    )
+
+    args = parser.parse_args()
+
+    try:
+        requests = read_requests(args.input)
+        result = route_requests(requests)
+
+        with open(args.output, "w", encoding="utf-8") as file:
+            json.dump(result, file, ensure_ascii=False, indent=4)
+
+    except FileNotFoundError:
+        print("Ошибка: входной файл не найден", file=sys.stderr)
+        sys.exit(1)
+
+    except json.JSONDecodeError:
+        print("Ошибка: некорректный JSON", file=sys.stderr)
+        sys.exit(1)
+
+    except ValueError as error:
+        print(f"Ошибка: {error}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
